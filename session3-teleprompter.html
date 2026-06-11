@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Session 3 — The Lottery | Teacher Script</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --ink:        #1a1a2e;
+    --ink-soft:   #3d3d5c;
+    --parchment:  #f7f4ee;
+    --parchment2: #ede9e0;
+    --gold:       #c9a84c;
+    --gold-light: #e8d5a3;
+    --crimson:    #8b2635;
+    --teal:       #2a6b6b;
+    --teal-light: #d4eded;
+    --amber:      #d97706;
+    --amber-light:#fef3c7;
+    --phase1:     #2a6b6b;
+    --phase2:     #8b2635;
+    --phase3:     #5b3a8a;
+    --close:      #1a5276;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--ink);
+    color: var(--parchment);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(135deg, #0d0d1a 0%, #1a1a2e 60%, #2a1a3e 100%);
+    padding: 2rem 2.5rem 1.5rem;
+    border-bottom: 1px solid rgba(201,168,76,0.3);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .header-left h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--parchment);
+    letter-spacing: 0.02em;
+  }
+
+  .header-left .subtitle {
+    font-size: 0.75rem;
+    color: var(--gold);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-top: 0.2rem;
+  }
+
+  .session-timer {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .clock-display {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 2rem;
+    font-weight: 500;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+    min-width: 90px;
+    text-align: center;
+  }
+
+  .clock-display.warning { color: #f59e0b; }
+  .clock-display.danger  { color: var(--crimson); animation: pulse 1s infinite; }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+  .timer-controls {
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  .btn {
+    padding: 0.4rem 0.9rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: all 0.15s;
+  }
+
+  .btn-start  { background: var(--teal);   color: white; }
+  .btn-pause  { background: var(--amber);  color: white; }
+  .btn-reset  { background: var(--ink-soft); color: var(--parchment); border: 1px solid rgba(255,255,255,0.15); }
+  .btn:hover  { filter: brightness(1.15); transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+
+  .progress-bar-wrap {
+    height: 3px;
+    background: rgba(255,255,255,0.08);
+    position: relative;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal), var(--gold));
+    transition: width 1s linear;
+    width: 0%;
+  }
+
+  /* ── PHASE NAV ── */
+  .phase-nav {
+    display: flex;
+    gap: 0;
+    padding: 0 2.5rem;
+    background: #0f0f1e;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    overflow-x: auto;
+  }
+
+  .phase-tab {
+    padding: 0.85rem 1.4rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    color: rgba(255,255,255,0.4);
+    transition: all 0.2s;
+    white-space: nowrap;
+    background: none;
+    border-left: none;
+    border-right: none;
+    border-top: none;
+  }
+
+  .phase-tab:hover { color: rgba(255,255,255,0.7); }
+  .phase-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* ── MAIN LAYOUT ── */
+  .main {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 0;
+    min-height: calc(100vh - 120px);
+  }
+
+  /* ── SCRIPT AREA ── */
+  .script-area {
+    padding: 2.5rem;
+    overflow-y: auto;
+  }
+
+  .phase-panel { display: none; }
+  .phase-panel.active { display: block; }
+
+  .phase-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.2rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .phase-badge {
+    padding: 0.35rem 0.85rem;
+    border-radius: 3px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    margin-top: 0.3rem;
+  }
+
+  .badge-1 { background: var(--phase1); color: white; }
+  .badge-2 { background: var(--phase2); color: white; }
+  .badge-3 { background: var(--phase3); color: white; }
+  .badge-close { background: var(--close); color: white; }
+
+  .phase-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--parchment);
+    line-height: 1.2;
+  }
+
+  .phase-meta {
+    font-size: 0.72rem;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 0.3rem;
+  }
+
+  /* ── STEP CARDS ── */
+  .step {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 1.4rem 1.6rem;
+    margin-bottom: 1.2rem;
+    position: relative;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+
+  .step:hover { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.14); }
+
+  .step.done {
+    background: rgba(42,107,107,0.12);
+    border-color: rgba(42,107,107,0.3);
+    opacity: 0.7;
+  }
+
+  .step.done::after {
+    content: '✓';
+    position: absolute;
+    top: 1rem;
+    right: 1.2rem;
+    color: var(--teal);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .step-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  .step-title {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--parchment);
+    margin-bottom: 0.6rem;
+  }
+
+  .step-script {
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: rgba(247,244,238,0.75);
+  }
+
+  /* Spoken lines */
+  .say {
+    background: rgba(201,168,76,0.1);
+    border-left: 3px solid var(--gold);
+    padding: 0.7rem 1rem;
+    margin: 0.7rem 0;
+    border-radius: 0 5px 5px 0;
+    font-style: italic;
+    color: var(--gold-light);
+    font-size: 0.87rem;
+    line-height: 1.6;
+  }
+
+  /* Teacher action */
+  .action {
+    background: rgba(139,38,53,0.12);
+    border-left: 3px solid var(--crimson);
+    padding: 0.6rem 1rem;
+    margin: 0.7rem 0;
+    border-radius: 0 5px 5px 0;
+    font-size: 0.82rem;
+    color: #f4a8b2;
+    line-height: 1.5;
+  }
+
+  .action::before { content: '⚡ '; }
+
+  /* Watch-for flag */
+  .watch {
+    background: rgba(217,119,6,0.1);
+    border-left: 3px solid var(--amber);
+    padding: 0.6rem 1rem;
+    margin: 0.7rem 0;
+    border-radius: 0 5px 5px 0;
+    font-size: 0.82rem;
+    color: #fcd34d;
+    line-height: 1.5;
+  }
+
+  .watch::before { content: '👁 WATCH FOR: '; font-weight: 700; }
+
+  /* Upgrade pair */
+  .upgrade {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(91,58,138,0.12);
+    border: 1px solid rgba(91,58,138,0.3);
+    border-radius: 6px;
+    padding: 0.7rem 1rem;
+    margin: 0.6rem 0;
+    font-size: 0.82rem;
+  }
+
+  .upgrade .before { color: #f87171; text-decoration: line-through; }
+  .upgrade .arrow  { color: rgba(255,255,255,0.3); font-size: 1rem; }
+  .upgrade .after  { color: #86efac; font-weight: 600; }
+
+  /* Hedging chips */
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.6rem 0;
+  }
+
+  .chip {
+    background: rgba(91,58,138,0.25);
+    border: 1px solid rgba(91,58,138,0.5);
+    border-radius: 20px;
+    padding: 0.25rem 0.7rem;
+    font-size: 0.75rem;
+    color: #c4b5fd;
+    font-style: italic;
+  }
+
+  /* Phase timer mini */
+  .phase-timer-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    background: rgba(255,255,255,0.04);
+    border-radius: 6px;
+    padding: 0.7rem 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .phase-timer-label {
+    font-size: 0.72rem;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  .phase-timer-track {
+    flex: 1;
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .phase-timer-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.5s;
+  }
+
+  .fill-1 { background: var(--phase1); }
+  .fill-2 { background: var(--phase2); }
+  .fill-3 { background: var(--phase3); }
+  .fill-close { background: var(--close); }
+
+  .phase-timer-mins {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.5);
+    white-space: nowrap;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    background: #0f0f1e;
+    border-left: 1px solid rgba(255,255,255,0.07);
+    padding: 1.8rem 1.4rem;
+    overflow-y: auto;
+  }
+
+  .sidebar-section {
+    margin-bottom: 2rem;
+  }
+
+  .sidebar-title {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(201,168,76,0.2);
+  }
+
+  /* Checklist */
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.55rem 0.5rem;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.15s;
+    margin-bottom: 0.2rem;
+  }
+
+  .check-item:hover { background: rgba(255,255,255,0.04); }
+
+  .check-box {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .check-item.checked .check-box {
+    background: var(--teal);
+    border-color: var(--teal);
+  }
+
+  .check-item.checked .check-box::after {
+    content: '✓';
+    font-size: 0.65rem;
+    color: white;
+    font-weight: 700;
+  }
+
+  .check-label {
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.4;
+  }
+
+  .check-item.checked .check-label {
+    color: rgba(255,255,255,0.35);
+    text-decoration: line-through;
+  }
+
+  /* Contraband words */
+  .contraband-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .contraband-tag {
+    background: rgba(139,38,53,0.2);
+    border: 1px solid rgba(139,38,53,0.4);
+    border-radius: 4px;
+    padding: 0.2rem 0.55rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: #fca5a5;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-decoration: none;
+  }
+
+  .contraband-tag.spotted {
+    background: rgba(42,107,107,0.2);
+    border-color: rgba(42,107,107,0.4);
+    color: #6ee7b7;
+    text-decoration: line-through;
+    opacity: 0.5;
+  }
+
+  /* C1 anchors */
+  .anchor-item {
+    background: rgba(255,255,255,0.04);
+    border-radius: 6px;
+    padding: 0.6rem 0.8rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .anchor-function {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    margin-bottom: 0.25rem;
+  }
+
+  .anchor-phrase {
+    font-style: italic;
+    font-size: 0.8rem;
+    color: #c4b5fd;
+  }
+
+  /* Notes area */
+  .notes-area {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 6px;
+    padding: 0.7rem;
+    color: var(--parchment);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.8rem;
+    resize: vertical;
+    min-height: 80px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .notes-area:focus { border-color: rgba(201,168,76,0.4); }
+  .notes-area::placeholder { color: rgba(255,255,255,0.25); }
+
+  /* Phase progress dots */
+  .phase-dots {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+  }
+
+  .phase-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .phase-dot.active { background: var(--gold); transform: scale(1.3); }
+  .phase-dot.done   { background: var(--teal); }
+
+  /* Verdict section (Phase 1 specific) */
+  .verdict-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin: 0.8rem 0;
+  }
+
+  .verdict-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 6px;
+    padding: 0.7rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .verdict-card:hover { border-color: var(--gold); }
+  .verdict-card.selected { background: rgba(201,168,76,0.12); border-color: var(--gold); }
+
+  .verdict-card .v-icon { font-size: 1.3rem; margin-bottom: 0.3rem; }
+  .verdict-card .v-label { font-size: 0.72rem; font-weight: 600; color: rgba(255,255,255,0.7); text-transform: uppercase; letter-spacing: 0.08em; }
+
+  /* Objection interrupt button */
+  .interrupt-btn {
+    width: 100%;
+    padding: 0.9rem;
+    background: linear-gradient(135deg, var(--crimson), #6b1827);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 0.5rem;
+  }
+
+  .interrupt-btn:hover { filter: brightness(1.2); transform: translateY(-1px); }
+  .interrupt-btn:active { transform: translateY(1px); }
+
+  /* Objection modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: #1a1a2e;
+    border: 1px solid var(--crimson);
+    border-radius: 12px;
+    padding: 2rem;
+    max-width: 500px;
+    width: 100%;
+    box-shadow: 0 0 60px rgba(139,38,53,0.4);
+  }
+
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: var(--crimson);
+    margin-bottom: 0.5rem;
+  }
+
+  .modal-body {
+    font-size: 0.88rem;
+    color: rgba(255,255,255,0.75);
+    line-height: 1.6;
+    margin-bottom: 1.2rem;
+  }
+
+  .objection-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .objection-opt {
+    background: rgba(139,38,53,0.15);
+    border: 1px solid rgba(139,38,53,0.3);
+    border-radius: 6px;
+    padding: 0.7rem 1rem;
+    color: #fca5a5;
+    font-style: italic;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .objection-opt:hover { background: rgba(139,38,53,0.25); border-color: var(--crimson); }
+
+  .modal-close {
+    width: 100%;
+    padding: 0.7rem;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 6px;
+    color: rgba(255,255,255,0.6);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .modal-close:hover { background: rgba(255,255,255,0.12); color: white; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 3px; }
+
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 1fr; }
+    .sidebar { border-left: none; border-top: 1px solid rgba(255,255,255,0.07); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<div class="header">
+  <div class="header-left">
+    <h1>The Analytical Edge — Session 3</h1>
+    <div class="subtitle">Constanza Ramos &nbsp;·&nbsp; B2 → C1 &nbsp;·&nbsp; "The Lottery" by Shirley Jackson</div>
+  </div>
+  <div class="session-timer">
+    <div class="phase-dots" id="phaseDots">
+      <div class="phase-dot active" onclick="goPhase(0)" title="Phase 1"></div>
+      <div class="phase-dot" onclick="goPhase(1)" title="Phase 2"></div>
+      <div class="phase-dot" onclick="goPhase(2)" title="Phase 3"></div>
+      <div class="phase-dot" onclick="goPhase(3)" title="Close"></div>
+    </div>
+    <div class="clock-display" id="clockDisplay">60:00</div>
+    <div class="timer-controls">
+      <button class="btn btn-start" id="btnStart" onclick="startTimer()">Start</button>
+      <button class="btn btn-pause" id="btnPause" onclick="pauseTimer()" style="display:none">Pause</button>
+      <button class="btn btn-reset" onclick="resetTimer()">Reset</button>
+    </div>
+  </div>
+</div>
+<div class="progress-bar-wrap">
+  <div class="progress-bar-fill" id="progressFill"></div>
+</div>
+
+<!-- ── PHASE NAV ── -->
+<div class="phase-nav">
+  <button class="phase-tab active" onclick="goPhase(0)" id="tab0">🔍 Phase 1 — Essay Audit</button>
+  <button class="phase-tab" onclick="goPhase(1)" id="tab1">📖 Phase 2 — First Reading</button>
+  <button class="phase-tab" onclick="goPhase(2)" id="tab2">⚖️ Phase 3 — Inference Tribunal</button>
+  <button class="phase-tab" onclick="goPhase(3)" id="tab3">✦ Close & Homework</button>
+</div>
+
+<!-- ── MAIN ── -->
+<div class="main">
+  <div class="script-area">
+
+    <!-- PHASE 1 -->
+    <div class="phase-panel active" id="panel0">
+      <div class="phase-header">
+        <span class="phase-badge badge-1">Phase 1</span>
+        <div>
+          <div class="phase-title">Essay Audit — Devil's Advocate Reversal</div>
+          <div class="phase-meta">15 minutes · Writing Review + Live Interception</div>
+        </div>
+      </div>
+
+      <div class="phase-timer-bar">
+        <span class="phase-timer-label">Phase 1</span>
+        <div class="phase-timer-track"><div class="phase-timer-fill fill-1" id="fill1" style="width:100%"></div></div>
+        <span class="phase-timer-mins">0 — 15 min</span>
+      </div>
+
+      <div class="step" onclick="toggleDone(this)">
+        <div class="step-number">Step 1.1 &nbsp;·&nbsp; Opening</div>
+        <div class="step-title">Welcome & Context Reset</div>
+        <div class="step-script">
+          Open the session with a clear framing. She needs to understand what she's about to defend — and why it's cognitively demanding.
+          <div class="say">"Welcome back, Constanza. Last session you finished the debate and I gave you a challenge: defend the exact opposite of what you believed. That's not a writing exercise — it's a C1 skill called intellectual detachment. Let's see how you did."</div>
+          <div class="action">Do NOT ask if she found it difficult. Start directly with the read-aloud. Save emotional reflection for after.</div>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleDone(this)">
+        <div class="step-number">Step 1.2 &nbsp;·&nbsp; Read-Aloud Activation</div>
+        <div class="step-title">Constanza Reads Her Essay Aloud</div>
+        <div class="step-script">
+          She reads her own text. Do not interrupt mid-sentence. Track silently as she reads.
+          <div class="say">"Read your essay to me out loud — no skipping, no pausing to edit. Pretend you are presenting it to a panel. I am the panel."</div>
+          <div class="watch">Contraband words (but, so, because, very, important). Flat verbs (makes, gets, shows). Missing passive voice. Absolute statements without hedging.</div>
+          <div class="action">Mark each issue mentally. Do NOT interrupt. Tally in the sidebar. Let her finish completely.</div>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleDone(this)">
+        <div class="step-number">Step 1.3 &nbsp;·&nbsp; Self-Audit Drill</div>
+        <div class="step-title">She Becomes Her Own Editor</div>
+        <div class="step-script">
+          Before you give any feedback, force a self-correction round. This is the highest-value step.
+          <div class="say">"Now — go through it again, sentence by sentence. Where did you use a B2 structure when C1 was available? I'm not going to tell you yet. Find it yourself."</div>
+          <div class="action">Give her 90 seconds of silence to scan. Do not fill the silence. It's productive pressure.</div>
+          <div class="watch">If she finds a contraband word → excellent. If she misses obvious ones → that's your teaching moment.</div>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleDone(this)">
+        <div class="step-number">Step 1.4 &nbsp;·&nbsp; Targeted Interception</div>
+        <div class="step-title">Lexical Upgrade Session</div>
+        <div class="step-script">
+          Now you step in. Work through the specific issues you spotted. Use the upgrade pairs below as reference.
+          <div class="say">"Let's go through this together. I'm going to flag specific moments — your job is to replace them live, right now, with a C1 alternative."</div>
+
+          <div class="upgrade"><span class="before">because</span><span class="arrow">→</span><span class="after">given that / owing to the fact that</span></div>
+          <div class="upgrade"><span class="before">but</span><span class="arrow">→</span><span class="after">nevertheless / whilst / yet</span></div>
+          <div class="upgrade"><span class="before">so</span><span class="arrow">→</span><span class="after">consequently / as a result</span></div>
+          <div class="upgrade"><span class="before">very + adj</span><span class="arrow">→</span><span class="after">inherently / profoundly / markedly</span></div>
+          <div class="upgrade"><span class="before">I think</span><span class="arrow">→</span><span class="after">It could be argued that / One might infer</span></div>
+          <div class="upgrade"><span class="before">shows / makes</span><span class="arrow">→</span><span class="after">exemplifies / underscores / manifests</span></div>
+
+          <div class="action">For each contraband word she used: make her produce the C1 alternative orally before rewriting. Speaking it first forces active recall.</div>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleDone(this)">
+        <div class="step-number">Step 1.5 &nbsp;·&nbsp; Passive Voice Verification</div>
+        <div class="step-title">Systemic Focus Check</div>
+        <div class="step-script">
+          The core constraint of this essay was passive voice to shift focus from individuals to systems. Verify she achieved it.
+          <div class="say">"The assignment asked you to frame Alan's situation as a systemic failure, not a personal choice. Read me one sentence where you used passive voice to do exactly that."</div>
+          <div class="watch">If she can't find one — she didn't meet the constraint. Make her rewrite one sentence on the spot in passive voice before moving on.</div>
+          <div class="action">If she nailed it → reinforce it specifically: "That's exactly C1. You shifted agency away from Alan and onto the system. That's intellectual detachment in writing."</div>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleDone(this)">
+        <div class="step-number">Step 1.6 &nbsp;·&nbsp; Verdict</div>
+        <div class="step-title">Overall Essay Assessment (30 seconds)</div>
+        <div class="step-script">
+          Fast, concrete, no cushioning. Use the verdict selector in the sidebar.
+          <div class="say">"Overall verdict: [Strong C1 / Mostly B2 with C1 moments / B2 writing with new vocabulary]. Here is what you do differently next time: [one action item only]."</div>
+          <div class="action">Pivot immediately. Do not extend the debrief. The session clock is running and Phase 2 is cognitively different — she needs the gear shift.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 2 -->
+    <div class="phase-panel" id="panel1">
+      <div class="phase-header">
+        <span class="phase-badge badge-2">Phase 2</span>
+        <div>
+          <div class="phase-title">First Encounter — "The Lottery"</div>
+          <div class="phase-meta">20 minutes · Reading + Spontaneous Oral Response</div>
+        </div>
+      </div>
+
+      <div class="phase-timer-bar">
+        <span class="phase-timer-label">Phase 2</span>
+        <div class="phase-timer-track"><div class="phase-timer-fill fill-2" id="fill2" style="width:100%"></div></div>
+        <span class="phase-timer-mins">15 — 35 min</span>
+      </div>
+
+      <div class="step" onclick="toggleDone(this)">
+        <div class="step-number">Step 2.1 &nbsp;·&nbsp; Gear Shift</div>
+        <div class="step-title">Lock Down All Written Assets</div>
+        <div class="step-script">
+          The cognitive environment must change completely. Editing requires rigid structural focus. What follows requires rapid, agile verbalization.
+          <div class="say">"We are done with the essay. Close everything. No notes, no essay, no paper. The next part of this session is entirely in your head and in your voice."</div>
+          <div class="action">Remove or minimize this script view if it distracts her. The visual shift matters psychologically.</div>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleDone(this)">
+        <div class="step-number">Step 2.2 &nbsp;·&nbsp; Silent Reading</div>
+        <div class="step-title">First Read of "The Lottery"</div>
+        <div class="step-script">
+          Share the text of "The Lottery" by Shirley Jackson. She reads silently. No dictionary. If she hits an unknown word, she keeps reading.
+          <div class="say">"This is a new short story. Read it once, beginning to end. No pausing for words you don't know — use context to infer. I'll give you 12 minutes."</div>
+          <div class="action">Set a 12-minute countdown. Stay silent. Let her read. Observe her facial reactions — they're data for the debrief.</div>
+          <div class="watch">Note any visible confusion, surprise, or emotional reaction at the ending. This primes the speaking phase.</div>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleDone(this)">
+        <div class="step-number">Step 2.3 &nbsp;·&nbsp; Cold Oral Response</div>
+        <div class="step-title">"What Did You Just Read?"</div>
+        <div class="step-script">
+          One question. No preparation time. She speaks immediately for 2 minutes continuous.
+          <div class="say">"Don't think. Just tell me — what did you just read? Two minutes, starting now."</div>
+          <div class="action">Start a 2-minute timer. Do not interrupt. Do not prompt. Let her struggle with the silence if she hits a wall — the struggle is the learning.</div>
+          <div class="watch">Can she describe the plot without translating from Spanish first? Does she reach for C1 vocabulary or revert to B2? Does she identify the twist, or does she retell plot without analysis?</div>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleDone(this)">
+        <div class="step-number">Step 2.4 &nbsp;·&nbsp; Inference Probe</div>
+        <div class="step-title">One Analytical Follow-Up Question</div>
+        <div class="step-script">
+          After her 2-minute response, ask exactly one probe question to push from summary into analysis.
+          <div class="say">"You described what happened. Now tell me: why does nobody in the village question it? What does Jackson imply about the relationship between tradition and moral responsibility?"</div>
+          <div class="action">She speaks. You listen. Do NOT answer it for her. If she stalls, point to the C1 Anchors on screen: "Use one of those structures to buy yourself thinking time."</div>
+          <div class="watch">Listen for systemic language emerging naturally — this is the conceptual bridge to Phase 3.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 3 -->
+    <div class="phase-panel" id="panel2">
+      <div class="phase-header">
+        <span class="phase-badge badge-3">Phase 3</span>
+        <div>
+          <div class="phase-title">The Inference Tribunal</div>
+          <div class="phase-meta">20 minutes · Oral Argument Drill · High Pressure</div>
+        </div>
+      </div>
+
+      <div class="phase-timer-bar">
+        <span class="phase-timer-label">Phase 3</span>
+        <div class="phase-timer-track"><div class="phase-timer-fill fill-3" id="fill3" style="width:100%"></div></div>
+        <span class="phase-timer-mins">35 — 55 min</span>
+      </div>
+
+      <div class="step" onclick="toggleDone(this)">
+        <div class="step-number">Step 3.1 &nbsp;·&nbsp; Setting the Stage</div>
+        <div class="step-title">Introducing the Tribunal</div>
+        <div class="step-script">
+          Frame the activity with full seriousness. The higher the perceived stakes, the higher the cognitive activation.
+          <div class="say">"You are now the prosecutor in a tribunal. The defendant is not a person — it is the village itself. The charge: collective moral failure. You are going to make the case that the community, as a system, is guilty. Not any one individual. The system."</div>
+          <div class="action">Pause after delivering this. Let the weight of the premise land. Then continue.</div>
+          <div class="say">"The constraints: you have exactly 3 minutes to prepare. You may write a maximum of 5 keywords — no full sentences. At some point during your delivery, I will interrupt you with an objection. You must respond without losing your argument structure."</div>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleDone(this)">
+        <div class="step-number">Step 3.2 &nbsp;·&nbsp; Preparation Window</div>
+        <div class="step-title">3-Minute Keyword Prep</div>
+        <div class="step-script">
+          Start the 3-minute countdown. She prepares. You watch.
+          <div class="action">Set exactly 3 minutes. Enforce the 5-keyword maximum — if she writes sentences, interrupt and make her cross them out. The constraint forces oral conceptualization.</div>
+          <div class="watch">What 5 words does she choose? This reveals her analytical priorities and vocabulary ceiling.</div>
+          <div class="say">"Time. Put your pen down."</div>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleDone(this)">
+        <div class="step-number">Step 3.3 &nbsp;·&nbsp; The Prosecution</div>
+        <div class="step-title">3-Minute Continuous Oral Argument</div>
+        <div class="step-script">
+          She delivers her argument. 3 minutes, uninterrupted — until the objection moment.
+          <div class="say">"You may begin your prosecution."</div>
+          <div class="action">Start the 3-minute timer. Between 60–90 seconds in, fire the objection. Use the OBJECTION button in the sidebar to select your interrupt line. Do not warn her it's coming.</div>
+          <div class="watch">Is she using passive voice and hedging naturally, or reverting to direct accusations? Is she saying "the villagers did X" (B2) or "it could be argued that the community was conditioned to..." (C1)?</div>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleDone(this)">
+        <div class="step-number">Step 3.4 &nbsp;·&nbsp; Objection Response</div>
+        <div class="step-title">Handling the Interrupt</div>
+        <div class="step-script">
+          After you fire the objection (see sidebar), she must respond and then continue her argument.
+          <div class="action">After she handles the objection, let her complete her argument without further interruption. Watch how quickly she recovers her thread.</div>
+          <div class="watch">Does she lose her structure completely, or does she use a fluency anchor to bridge back? Speed of recovery is the C1 indicator here.</div>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleDone(this)">
+        <div class="step-number">Step 3.5 &nbsp;·&nbsp; Real-Time Coaching</div>
+        <div class="step-title">Immediate Feedback on Delivery</div>
+        <div class="step-script">
+          After her argument ends, give targeted feedback on three axes only.
+          <div class="say">"Three things. First — the vocabulary: [specific moment where she hit C1 level / specific moment where she dropped to B2]. Second — the structure: did your argument have a clear thesis, evidence, and systemic framing? Third — fluency: when I interrupted you, how did you recover?"</div>
+          <div class="action">Be precise and fast. No more than 3 minutes of feedback. The goal is to name what she did well and one thing to fix — not a comprehensive review.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLOSE -->
+    <div class="phase-panel" id="panel3">
+      <div class="phase-header">
+        <span class="phase-badge badge-close">Close</span>
+        <div>
+          <div class="phase-title">Session Close & Homework Assignment</div>
+          <div class="phase-meta">5 minutes · Feedback + New Task</div>
+        </div>
+      </div>
+
+      <div class="phase-timer-bar">
+        <span class="phase-timer-label">Close</span>
+        <div class="phase-timer-track"><div class="phase-timer-fill fill-close" id="fillClose" style="width:100%"></div></div>
+        <span class="phase-timer-mins">55 — 60 min</span>
+      </div>
+
+      <div class="step" onclick="toggleDone(this)">
+        <div class="step-number">Step 4.1 &nbsp;·&nbsp; Session Summary</div>
+        <div class="step-title">Three-Axis Feedback</div>
+        <div class="step-script">
+          Fast and concrete. Use the checklist in the sidebar to confirm all axes were covered today.
+          <div class="say">"Today we worked on three things: editing precision with your essay, cold reading comprehension with The Lottery, and unscripted prosecution under pressure. Here is what I want you to take away from today: [one specific vocabulary win] and [one structural habit to reinforce]."</div>
+          <div class="action">Name one specific moment from the session where she operated at C1 level. Specificity makes feedback land harder than general praise.</div>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleDone(this)">
+        <div class="step-number">Step 4.2 &nbsp;·&nbsp; Homework Assignment</div>
+        <div class="step-title">The Lottery — Written Analysis Task</div>
+        <div class="step-script">
+          Assign the next task. Build on the oral argument she just made.
+          <div class="say">"Your homework: take the prosecution argument you just made orally — and write it. 150 to 200 words. Academic register. The same constraints as last time: passive voice, hedging language, no contraband words. But this time, there is one additional requirement: you must include at least one concession. Acknowledge one counterargument before dismantling it."</div>
+          <div class="action">The concession requirement is new — it pushes her toward dialectical writing, which is a true C1 marker. Make sure she understands what a concession is before she leaves.</div>
+          <div class="say">"A concession sounds like: 'Whilst one might argue that the villagers acted out of fear rather than malice, it is nevertheless the case that...' — you acknowledge the other side before countering it. That's what separates a B2 argument from a C1 one."</div>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleDone(this)">
+        <div class="step-number">Step 4.3 &nbsp;·&nbsp; Exit</div>
+        <div class="step-title">Clean Close</div>
+        <div class="step-script">
+          <div class="say">"That's it for today. You worked hard — especially in the tribunal. Send me the essay before our next session and I'll do the pre-audit. See you next time."</div>
+          <div class="action">Do not extend. A clean, confident close signals session structure and professionalism.</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /script-area -->
+
+  <!-- ── SIDEBAR ── -->
+  <div class="sidebar">
+
+    <!-- QUALITY CHECKLIST -->
+    <div class="sidebar-section">
+      <div class="sidebar-title">Teacher Quality Checklist</div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-label">Constanza read essay aloud before any feedback was given</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-label">Self-audit drill completed (90 sec silence enforced)</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-label">At least one passive voice sentence verified or rewritten</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-label">All written assets locked before Phase 2</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-label">Cold oral response (2 min, no prep, no interruption)</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-label">5-keyword limit enforced during Tribunal prep</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-label">Objection fired between 60–90 sec of delivery</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-label">Concession structure explained before session close</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-label">One specific C1 win named in closing feedback</div>
+      </div>
+    </div>
+
+    <!-- CONTRABAND TRACKER -->
+    <div class="sidebar-section">
+      <div class="sidebar-title">Contraband Word Tracker</div>
+      <div style="font-size:0.72rem; color:rgba(255,255,255,0.4); margin-bottom:0.6rem;">Tap a word when spotted in her essay</div>
+      <div class="contraband-row">
+        <span class="contraband-tag" onclick="toggleContraband(this)">but</span>
+        <span class="contraband-tag" onclick="toggleContraband(this)">so</span>
+        <span class="contraband-tag" onclick="toggleContraband(this)">because</span>
+        <span class="contraband-tag" onclick="toggleContraband(this)">very</span>
+        <span class="contraband-tag" onclick="toggleContraband(this)">important</span>
+        <span class="contraband-tag" onclick="toggleContraband(this)">I think</span>
+        <span class="contraband-tag" onclick="toggleContraband(this)">makes</span>
+        <span class="contraband-tag" onclick="toggleContraband(this)">shows</span>
+        <span class="contraband-tag" onclick="toggleContraband(this)">gets</span>
+      </div>
+    </div>
+
+    <!-- ESSAY VERDICT -->
+    <div class="sidebar-section">
+      <div class="sidebar-title">Essay Verdict</div>
+      <div class="verdict-grid">
+        <div class="verdict-card" onclick="selectVerdict(this)">
+          <div class="v-icon">🏆</div>
+          <div class="v-label">Strong C1</div>
+        </div>
+        <div class="verdict-card" onclick="selectVerdict(this)">
+          <div class="v-icon">📈</div>
+          <div class="v-label">C1 Moments</div>
+        </div>
+        <div class="verdict-card" onclick="selectVerdict(this)">
+          <div class="v-icon">⚠️</div>
+          <div class="v-label">Mostly B2</div>
+        </div>
+        <div class="verdict-card" onclick="selectVerdict(this)">
+          <div class="v-icon">🔄</div>
+          <div class="v-label">Rewrite Needed</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C1 ANCHORS -->
+    <div class="sidebar-section">
+      <div class="sidebar-title">C1 Fluency Anchors</div>
+      <div class="anchor-item">
+        <div class="anchor-function">Gain thinking time</div>
+        <div class="anchor-phrase">"Looking at it from an analytical perspective..."</div>
+      </div>
+      <div class="anchor-item">
+        <div class="anchor-function">Rephrase an idea</div>
+        <div class="anchor-phrase">"What I intend to argue is..."</div>
+      </div>
+      <div class="anchor-item">
+        <div class="anchor-function">Bypass unknown word</div>
+        <div class="anchor-phrase">"To put it another way, it functions as..."</div>
+      </div>
+      <div class="anchor-item">
+        <div class="anchor-function">Concession opener</div>
+        <div class="anchor-phrase">"Whilst one might argue that... it is nevertheless..."</div>
+      </div>
+      <div class="anchor-item">
+        <div class="anchor-function">Systemic framing</div>
+        <div class="anchor-phrase">"...was inherently engineered to..."</div>
+      </div>
+    </div>
+
+    <!-- OBJECTION LAUNCHER -->
+    <div class="sidebar-section">
+      <div class="sidebar-title">Objection Launcher — Phase 3</div>
+      <div style="font-size:0.72rem; color:rgba(255,255,255,0.4); margin-bottom:0.8rem;">Fire mid-argument between 60–90 seconds</div>
+      <button class="interrupt-btn" onclick="openModal()">⚡ FIRE OBJECTION</button>
+    </div>
+
+    <!-- NOTES -->
+    <div class="sidebar-section">
+      <div class="sidebar-title">Session Notes</div>
+      <textarea class="notes-area" placeholder="Keywords, errors spotted, moments to revisit..."></textarea>
+    </div>
+
+  </div><!-- /sidebar -->
+</div><!-- /main -->
+
+<!-- ── OBJECTION MODAL ── -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-title">⚖️ Select Your Objection</div>
+    <div class="modal-body">Choose one and deliver it with authority. Do not soften it. The pressure is the point.</div>
+    <div class="objection-options">
+      <div class="objection-opt" onclick="fireObjection(this)">"Objection. You are blaming the system, but every individual in that village made a conscious choice. How do you account for personal moral agency?"</div>
+      <div class="objection-opt" onclick="fireObjection(this)">"Counsel, I must interrupt — you have not demonstrated that the villagers had any real alternative. Was conformity truly a choice, or was it survival?"</div>
+      <div class="objection-opt" onclick="fireObjection(this)">"Hold on. You are arguing that tradition engineered this outcome — but Jackson never tells us how old this tradition is. Does the age of a custom increase or diminish culpability?"</div>
+      <div class="objection-opt" onclick="fireObjection(this)">"I challenge your framing. If the system is guilty, who designed the system? Surely someone, at some point, made a first choice. Where does systemic guilt begin?"</div>
+    </div>
+    <button class="modal-close" onclick="closeModal()">Close — Return to Session</button>
+  </div>
+</div>
+
+<script>
+  // ── TIMER ──
+  let totalSeconds = 3600;
+  let elapsed = 0;
+  let interval = null;
+  let running = false;
+
+  function startTimer() {
+    if (running) return;
+    running = true;
+    document.getElementById('btnStart').style.display = 'none';
+    document.getElementById('btnPause').style.display = 'inline-block';
+    interval = setInterval(() => {
+      elapsed++;
+      const remaining = totalSeconds - elapsed;
+      if (remaining <= 0) { clearInterval(interval); updateClock(0); return; }
+      updateClock(remaining);
+      updateProgress(elapsed / totalSeconds * 100);
+      updatePhaseTimers(elapsed);
+    }, 1000);
+  }
+
+  function pauseTimer() {
+    clearInterval(interval);
+    running = false;
+    document.getElementById('btnStart').style.display = 'inline-block';
+    document.getElementById('btnPause').style.display = 'none';
+  }
+
+  function resetTimer() {
+    pauseTimer();
+    elapsed = 0;
+    updateClock(3600);
+    updateProgress(0);
+    document.getElementById('fill1').style.width = '100%';
+    document.getElementById('fill2').style.width = '100%';
+    document.getElementById('fill3').style.width = '100%';
+    document.getElementById('fillClose').style.width = '100%';
+    const d = document.getElementById('clockDisplay');
+    d.classList.remove('warning','danger');
+  }
+
+  function updateClock(s) {
+    const m = Math.floor(s / 60);
+    const sec = s % 60;
+    const d = document.getElementById('clockDisplay');
+    d.textContent = `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+    d.classList.remove('warning','danger');
+    if (s <= 300 && s > 60) d.classList.add('warning');
+    if (s <= 60) d.classList.add('danger');
+  }
+
+  function updateProgress(pct) {
+    document.getElementById('progressFill').style.width = pct + '%';
+  }
+
+  function updatePhaseTimers(e) {
+    // Phase 1: 0–900s
+    const p1 = Math.max(0, 1 - e / 900);
+    document.getElementById('fill1').style.width = (p1 * 100) + '%';
+    // Phase 2: 900–2100s
+    const p2 = Math.max(0, 1 - Math.max(0, e - 900) / 1200);
+    document.getElementById('fill2').style.width = (p2 * 100) + '%';
+    // Phase 3: 2100–3300s
+    const p3 = Math.max(0, 1 - Math.max(0, e - 2100) / 1200);
+    document.getElementById('fill3').style.width = (p3 * 100) + '%';
+    // Close: 3300–3600s
+    const pc = Math.max(0, 1 - Math.max(0, e - 3300) / 300);
+    document.getElementById('fillClose').style.width = (pc * 100) + '%';
+  }
+
+  // ── PHASE NAV ──
+  function goPhase(idx) {
+    document.querySelectorAll('.phase-panel').forEach((p,i) => {
+      p.classList.toggle('active', i === idx);
+    });
+    document.querySelectorAll('.phase-tab').forEach((t,i) => {
+      t.classList.toggle('active', i === idx);
+    });
+    const dots = document.querySelectorAll('.phase-dot');
+    dots.forEach((d,i) => {
+      d.classList.remove('active','done');
+      if (i < idx) d.classList.add('done');
+      if (i === idx) d.classList.add('active');
+    });
+  }
+
+  // ── STEP TOGGLE ──
+  function toggleDone(el) {
+    el.classList.toggle('done');
+  }
+
+  // ── CHECK ITEMS ──
+  function toggleCheck(el) {
+    el.classList.toggle('checked');
+  }
+
+  // ── CONTRABAND ──
+  function toggleContraband(el) {
+    el.classList.toggle('spotted');
+  }
+
+  // ── VERDICT ──
+  function selectVerdict(el) {
+    document.querySelectorAll('.verdict-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  // ── OBJECTION MODAL ──
+  function openModal() { document.getElementById('modalOverlay').classList.add('open'); }
+  function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+
+  function fireObjection(el) {
+    // highlight selected objection briefly
+    document.querySelectorAll('.objection-opt').forEach(o => o.style.opacity = '0.4');
+    el.style.opacity = '1';
+    el.style.background = 'rgba(139,38,53,0.35)';
+    el.style.borderColor = 'var(--crimson)';
+    setTimeout(() => closeModal(), 1500);
+  }
+
+  // Close modal on overlay click
+  document.getElementById('modalOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+</script>
+</body>
+</html>
